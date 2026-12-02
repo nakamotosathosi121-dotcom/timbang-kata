@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIMBANG KATA — Letter Balance</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app">
+  <!-- ============ START / HOW TO PLAY ============ -->
+  <section id="screen-start" class="screen">
+    <h1 class="title">⚖️ TIMBANG KATA</h1>
+    <p class="subtitle">Letter Balance — two words, one scale</p>
+    <div class="rules card">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li><strong>Every letter has a WEIGHT.</strong> Common letters are light (A = 1), rare letters are heavy (Q = 10, Z = 10).</li>
+        <li><strong>Build TWO real English words</strong> from one shared rack — one on the LEFT pan, one on the RIGHT pan.</li>
+        <li><strong>Press WEIGH.</strong> You only score when the two pans balance: weight difference ≤ 2.</li>
+        <li><strong>5 rounds.</strong> Longer words + a perfect balance = more points. Perfect balance (diff 0) earns +30!</li>
+      </ol>
+      <p class="controls"><strong>CONTROLS:</strong> Click a rack letter to place it · Click a pan to switch sides · Click a placed letter to take it back · Type letters, Tab switches pan, Backspace undoes, Enter weighs · H = hint (−10)</p>
+      <p class="example">EXAMPLE: <span class="ex-word">STONE (5)</span> vs <span class="ex-word">PLANT (7)</span> — diff 2, BALANCED! +105 points.</p>
+    </div>
+    <div class="scale-preview" aria-hidden="true">
+      <div class="beam-line"></div>
+      <div class="fulcrum">▲</div>
+      <p class="preview-caption">THE SCALE STARTS EMPTY — FILL BOTH PANS</p>
+    </div>
+    <button id="play-btn" class="big-btn" type="button">▶ PLAY — 5 ROUNDS</button>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen" hidden>
+    <header class="hud">
+      <span id="round-label" class="hud-pill">ROUND 1 / 5</span>
+      <span id="total-label" class="hud-pill">TOTAL 0</span>
+      <span class="hud-pill dim">GREEN ZONE: DIFF ≤ 2</span>
+    </header>
+
+    <div id="scale-area">
+      <div id="beam">
+        <div class="pan" id="pan-left">
+          <div id="side-left-label" class="pan-label">◀ LEFT PAN</div>
+          <div id="word-left" class="word"></div>
+          <div id="mass-left" class="pan-mass">MASS 0</div>
+        </div>
+        <div class="pan" id="pan-right">
+          <div id="side-right-label" class="pan-label">RIGHT PAN ▶</div>
+          <div id="word-right" class="word"></div>
+          <div id="mass-right" class="pan-mass">MASS 0</div>
+        </div>
+      </div>
+      <div class="fulcrum big">▲</div>
+      <div id="zone-label" class="zone-label">GREEN ZONE: DIFF ≤ 2</div>
+      <div id="live-diff" class="live-diff"></div>
+    </div>
+
+    <p id="feedback" class="feedback" role="status"></p>
+    <p id="hint-note" class="hint-note"></p>
+
+    <div id="rack" class="rack" aria-label="Letter rack"></div>
+    <p class="rack-hint">Click a letter to place it on the active pan · Click a pan to switch sides · Click a placed letter to take it back</p>
+
+    <div class="actions">
+      <button id="weigh-btn" class="big-btn" type="button">⚖ WEIGH (Enter)</button>
+      <button id="hint-btn" class="btn" type="button">💡 HINT (−10)</button>
+      <button id="skip-btn" class="btn" type="button">⏭ SKIP (0)</button>
+      <button id="next-btn" class="big-btn" type="button" hidden>NEXT ROUND →</button>
+    </div>
+  </section>
+
+  <!-- ============ FINAL ============ -->
+  <section id="screen-final" class="screen" hidden>
+    <h1 class="title">⚖️ GAME OVER</h1>
+    <p class="final-score-line">YOUR TOTAL SCORE</p>
+    <p id="final-score" class="final-score">0</p>
+    <p id="final-note" class="final-note"></p>
+    <p class="final-sub">5 rounds · Perfect balance = +30 · Longer words = more points</p>
+    <button id="again-btn" class="big-btn" type="button">↻ PLAY AGAIN</button>
+  </section>
+
+  <pre id="selftest" hidden></pre>
+</main>
+<script type="module">
+  import { createGame } from "./src/game.js";
+  import { applyShot } from "./src/shots.js";
+  import { runSelfTest } from "./src/selftest.js";
+  const game = createGame();
+  const params = new URLSearchParams(location.search);
+  if (params.get("selftest") === "1") runSelfTest();
+  else applyShot(game, params);
+  // ?autoplay=1 — scripted full playthrough through the REAL click handlers
+  // (QA only: plays all 5 rounds with the dealt solution, then logs the result).
+  if (params.get("autoplay") === "1") {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    setTimeout(() => {
+      (async () => {
+        document.getElementById("play-btn").click();
+        await sleep(50);
+        const log = [];
+        for (let round = 1; round <= 5; round++) {
+          const sol = game.state.solution;
+          const clickLetter = (ch) => {
+            const btn = [...document.querySelectorAll("#rack .tile")]
+              .find((b) => !b.disabled && b.querySelector(".tile-letter").textContent === ch);
+            if (btn) btn.click();
+          };
+          document.getElementById("pan-left").click();
+          for (const ch of sol.left) clickLetter(ch);
+          document.getElementById("pan-right").click();
+          for (const ch of sol.right) clickLetter(ch);
+          document.getElementById("weigh-btn").click();
+          await sleep(50);
+          log.push(`R${round} ${sol.left} vs ${sol.right}: ${game.state.result?.verdict} +${game.state.result?.points} total=${game.state.total}`);
+          document.getElementById("next-btn").click();
+          await sleep(50);
+        }
+        const box = document.getElementById("selftest");
+        box.hidden = false;
+        box.textContent = "AUTOPLAY 5 ROUNDS\n" + log.join("\n") + `\nFINAL TOTAL ${game.state.total} screen=${game.state.screen}`;
+        document.title = "AUTOPLAY DONE";
+      })();
+    }, 100);
+  }
+</script>
+</body>
+</html>

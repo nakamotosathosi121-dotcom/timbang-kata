@@ -1,0 +1,126 @@
+/* styles.css — TIMBANG KATA. Warm paper + wood palette, big readable text.
+   No external images or fonts: everything is CSS + text, so the game loads offline. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #f7ead7;
+  color: #3a2a1a;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  min-height: 100vh;
+}
+#app { max-width: 1080px; margin: 0 auto; padding: 18px 22px 30px; }
+.screen[hidden] { display: none; }
+
+/* ---------- start screen ---------- */
+.title {
+  text-align: center; font-size: 58px; letter-spacing: 2px;
+  margin: 8px 0 0; color: #7c2d12;
+}
+.subtitle {
+  text-align: center; font-size: 22px; font-weight: bold;
+  margin: 2px 0 16px; color: #0f766e;
+}
+.card {
+  background: #fffaf0; border: 3px solid #b45309; border-radius: 14px;
+  padding: 14px 22px; max-width: 860px; margin: 0 auto;
+}
+.card h2 { margin: 2px 0 8px; font-size: 24px; color: #7c2d12; }
+.card ol { margin: 0; padding-left: 26px; font-size: 19px; line-height: 1.55; }
+.card ol li { margin-bottom: 6px; }
+.controls { font-size: 17px; line-height: 1.5; margin: 12px 0 4px; }
+.example { font-size: 19px; font-weight: bold; margin: 8px 0 2px; }
+.ex-word { background: #fde68a; padding: 2px 8px; border-radius: 6px; }
+.scale-preview { text-align: center; margin: 14px 0 4px; }
+.beam-line {
+  width: 420px; height: 10px; background: #92400e; border-radius: 5px;
+  margin: 0 auto;
+}
+.fulcrum { font-size: 34px; color: #92400e; line-height: 1; }
+.fulcrum.big { font-size: 44px; text-align: center; }
+.preview-caption { font-size: 17px; font-weight: bold; color: #57534e; margin: 4px 0 0; }
+.big-btn {
+  display: block; margin: 18px auto 0; padding: 16px 34px;
+  font-size: 26px; font-weight: bold; font-family: inherit;
+  background: #0f766e; color: #ffffff; border: none; border-radius: 12px;
+  cursor: pointer;
+}
+.big-btn:hover { background: #115e59; }
+.big-btn:disabled { background: #a8a29e; cursor: default; }
+.btn {
+  padding: 12px 20px; font-size: 19px; font-weight: bold; font-family: inherit;
+  background: #fffaf0; color: #3a2a1a; border: 3px solid #b45309; border-radius: 10px;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- HUD ---------- */
+.hud { display: flex; gap: 12px; justify-content: center; margin-bottom: 6px; }
+.hud-pill {
+  background: #7c2d12; color: #fff; font-size: 20px; font-weight: bold;
+  padding: 8px 18px; border-radius: 999px;
+}
+.hud-pill.dim { background: #0f766e; }
+
+/* ---------- scale ---------- */
+#scale-area { text-align: center; margin-top: 54px; }
+#beam {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  max-width: 880px; margin: 0 auto; padding: 10px 8px 0;
+  border-top: 12px solid #92400e; border-radius: 6px;
+  transition: transform 0.45s ease;
+  transform-origin: 50% 0;
+}
+.pan {
+  width: 46%; background: #fffaf0; border: 3px solid #b45309; border-radius: 12px;
+  padding: 10px 8px 12px; cursor: pointer; min-height: 150px;
+}
+.pan.active { border-color: #0f766e; box-shadow: 0 0 0 4px #99f6e4; }
+.pan-label { font-size: 19px; font-weight: bold; color: #7c2d12; }
+.word { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 74px; align-items: center; padding: 6px 0; }
+.word-empty { font-size: 16px; color: #a8a29e; }
+.pan-mass { font-size: 22px; font-weight: bold; color: #0f766e; }
+.zone-label { font-size: 18px; font-weight: bold; color: #57534e; margin-top: 2px; }
+.live-diff { font-size: 22px; font-weight: bold; min-height: 30px; margin-top: 2px; }
+.live-diff.ok { color: #15803d; }
+.live-diff.bad { color: #b91c1c; }
+
+/* ---------- tiles ---------- */
+.tile {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 62px; height: 68px; margin: 2px; font-family: inherit;
+  background: #fef3c7; border: 3px solid #92400e; border-radius: 10px; cursor: pointer;
+}
+.tile-letter { font-size: 30px; font-weight: bold; line-height: 1; color: #3a2a1a; }
+.tile-mass { font-size: 15px; font-weight: bold; color: #b45309; }
+.tile.in-pan { background: #dbeafe; border-color: #0f766e; }
+.tile.used { opacity: 0.25; cursor: default; }
+.tile:disabled { cursor: default; }
+
+/* ---------- feedback / rack / actions ---------- */
+.feedback {
+  font-size: 26px; font-weight: bold; text-align: center;
+  min-height: 40px; margin: 10px 0 2px;
+}
+.feedback.good { color: #15803d; }
+.feedback.bad { color: #b91c1c; }
+.hint-note { font-size: 19px; font-weight: bold; text-align: center; color: #7c2d12; min-height: 26px; margin: 0; }
+.rack {
+  display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+  background: #fffaf0; border: 3px dashed #b45309; border-radius: 12px;
+  padding: 10px; margin-top: 8px; min-height: 92px;
+}
+.rack-hint { text-align: center; font-size: 16px; color: #57534e; margin: 6px 0 0; }
+.actions { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.actions .big-btn { margin: 0; }
+
+/* ---------- final ---------- */
+.final-score-line { text-align: center; font-size: 24px; font-weight: bold; margin: 18px 0 0; }
+.final-score { text-align: center; font-size: 96px; font-weight: bold; color: #0f766e; margin: 0; line-height: 1.1; }
+.final-note { text-align: center; font-size: 22px; font-weight: bold; }
+.final-sub { text-align: center; font-size: 17px; color: #57534e; }
+
+#selftest {
+  background: #111827; color: #a7f3d0; font-size: 16px;
+  padding: 14px; border-radius: 8px; white-space: pre-wrap; margin-top: 16px;
+}
